@@ -48,12 +48,27 @@
   "versao_extrator": "2.0.0",
   "algoritmo": "PowerTransformer + PCA(whiten) + GaussianNB",
   "calibrado": true,
+  "calibracao": "temperatura sobre log-probabilidades do Naive Bayes",
+  "temperatura": 2.81693289252008,
   "limiar_sugerido": 0.7,
+  "limiar_novidade": -224.00473175243656,
+  "novidade_no_teste": {
+    "limiar": -224.92009728657544,
+    "percentil": 1.0,
+    "fracao_teste_rejeitada": 0.009595484477892756,
+    "acuracia_nas_aceitas": 0.9287613981762918,
+    "pontuacao_teste_percentis": {
+      "0.1": -252.4056005799339,
+      "1": -223.61823951307971,
+      "5": -205.54802960590644,
+      "50": -167.9095720460195
+    }
+  },
   "avaliacao": {
     "proporcao_teste": 0.2,
-    "acuracia": 0.9269990592662276,
-    "f1_macro": 0.9291957839233311,
-    "acuracia_balanceada": 0.9295573980406229,
+    "acuracia": 0.9262464722483538,
+    "f1_macro": 0.928449791685279,
+    "acuracia_balanceada": 0.9288995033037808,
     "busca": {
       "metodo": "GridSearchCV + StratifiedKFold",
       "melhor_f1_macro_cv": 0.930868141918086,
@@ -64,28 +79,28 @@
     "tabela_limiar": [
       {
         "limiar": 0.5,
-        "respondidas": 0.9954844778927564,
-        "acuracia": 0.9296919296919297
+        "respondidas": 0.9651928504233303,
+        "acuracia": 0.9423001949317739
       },
       {
         "limiar": 0.6,
-        "respondidas": 0.9900282220131703,
-        "acuracia": 0.9327251995438997
+        "respondidas": 0.929821260583255,
+        "acuracia": 0.9575070821529745
       },
       {
         "limiar": 0.7,
-        "respondidas": 0.9849482596425212,
-        "acuracia": 0.935243553008596
+        "respondidas": 0.8942615239887112,
+        "acuracia": 0.9699137386913528
       },
       {
         "limiar": 0.8,
-        "respondidas": 0.9753527751646284,
-        "acuracia": 0.9388503086419753
+        "respondidas": 0.8541862652869238,
+        "acuracia": 0.9803964757709251
       },
       {
         "limiar": 0.9,
-        "respondidas": 0.956161806208843,
-        "acuracia": 0.9476584022038568
+        "respondidas": 0.7887111947318909,
+        "acuracia": 0.9883110687022901
       }
     ]
   },

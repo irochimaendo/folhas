@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+saida_treinamento/
+*.npy
+.cache_pipeline/

@@ -61,7 +61,7 @@
     <p class="ajuda">Envie a foto de uma única folha, de perto e com boa luz. O modelo Naive Bayes indica a classe mais provável e quão confiante ele está.</p>
     <form method="post" enctype="multipart/form-data" id="form">
       <label class="arquivo" id="area">
-        <input type="file" name="foto" id="foto" accept="image/*" required>
+        <input type="file" name="foto" id="foto" accept="image/*">
         <span id="nome">Escolher foto da folha</span>
       </label>
       <p class="dica">Você também pode arrastar uma imagem para cá ou colar com <strong>Ctrl+V</strong>.</p>
@@ -84,8 +84,8 @@
       {% endif %}
     </div>
 
+    <div class="resultado" id="resultado" aria-live="polite"{% if not top %} hidden{% endif %}>
     {% if top %}
-    <div class="resultado" aria-live="polite">
       <h2>{{ top[0][0] }}</h2>
       {% if confiavel %}
         <p class="confianca">Probabilidade estimada: {{ top[0][1] }}%</p>
@@ -95,8 +95,8 @@
       {% for nome, pct in top %}
         <div class="barra"><span>{{ nome }}</span><em>{{ pct }}%</em><i><b style="width: {{ pct }}%"></b></i></div>
       {% endfor %}
-    </div>
     {% endif %}
+    </div>
   </section>
 </main>
 <script>
@@ -105,10 +105,44 @@
 
   function mostrarAviso(texto) { aviso.textContent = texto; aviso.hidden = !texto; }
 
+  function limparResultado() {
+    const r = document.getElementById("resultado");
+    r.replaceChildren(); r.hidden = true;
+  }
+
+  function criar(tag, classe, texto) {
+    const el = document.createElement(tag);
+    if (classe) el.className = classe;
+    if (texto !== undefined) el.textContent = texto;
+    return el;
+  }
+
+  // Desenha o resultado desta imagem (sem recarregar a página)
+  function mostrarResultado(d) {
+    const r = document.getElementById("resultado");
+    r.replaceChildren();
+    r.append(criar("h2", "", d.top[0][0]));
+    r.append(criar("p", "confianca" + (d.confiavel ? "" : " incerto"),
+      d.confiavel ? "Probabilidade estimada: " + d.top[0][1] + "%"
+                  : "Não tenho certeza. Tente outra foto, mais de perto e com a folha inteira no quadro."));
+    d.top.forEach(([nome, pct]) => {
+      const linha = criar("div", "barra");
+      const barra = criar("i"), preenchida = criar("b");
+      preenchida.style.width = pct + "%";
+      barra.append(preenchida);
+      linha.append(criar("span", "", nome), criar("em", "", pct + "%"), barra);
+      r.append(linha);
+    });
+    r.append(criar("p", "dica", "Imagem analisada: " + d.arquivo + " (id " + d.md5 + ")"));
+    r.hidden = false;
+  }
+
   // Usa o mesmo campo de upload para arquivo escolhido, arrastado ou colado
   function definirArquivo(f) {
     if (!f || !f.type.startsWith("image/")) { mostrarAviso("Isso não parece ser uma imagem."); return; }
     mostrarAviso("");
+    limparResultado();
+    document.querySelectorAll("p.erro:not(#aviso)").forEach((el) => el.remove());
     const dt = new DataTransfer();
     dt.items.add(f);
     foto.files = dt.files;
@@ -155,8 +189,25 @@
   ["dragleave", "drop"].forEach((ev) => area.addEventListener(ev, (e) => { e.preventDefault(); area.classList.remove("sobre"); }));
   area.addEventListener("drop", (e) => definirArquivo(e.dataTransfer.files[0]));
 
-  document.getElementById("form").addEventListener("submit", () => {
-    const b = document.getElementById("botao"); b.disabled = true; b.textContent = "Analisando...";
+  // Envia a imagem atual para o servidor e mostra SÓ o resultado dela
+  document.getElementById("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!foto.files.length) {
+      mostrarAviso("Nenhuma imagem selecionada. Escolha, arraste ou cole uma imagem antes de prever.");
+      return;
+    }
+    const botao = document.getElementById("botao");
+    botao.disabled = true; botao.textContent = "Analisando...";
+    mostrarAviso(""); limparResultado();
+    try {
+      const resp = await fetch("/prever", { method: "POST", body: new FormData(e.target), cache: "no-store" });
+      const dados = await resp.json();
+      if (dados.ok) mostrarResultado(dados); else mostrarAviso(dados.erro || "Não foi possível analisar a imagem.");
+    } catch (err) {
+      mostrarAviso("Não consegui falar com o servidor. Confira se o terminal ainda está rodando o app.py.");
+    } finally {
+      botao.disabled = false; botao.textContent = "Prever";
+    }
   });
 </script>
 </body>
