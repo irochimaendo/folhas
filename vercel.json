@@ -1,9 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "flask",
+  "fluid": true,
   "functions": {
     "app.py": {
       "maxDuration": 60,
+      "includeFiles": "{**/*.pyi,saida_treinamento/**,templates/**}",
       "excludeFiles": "{amostras_nao_vistas/**,**/*.ipynb,treinar_personalizado.py,diagnostico.py}"
     }
   }
