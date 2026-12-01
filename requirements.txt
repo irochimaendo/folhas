@@ -8,3 +8,4 @@ scikit-image
 scikit-learn==1.6.1
 torch==2.6.0+cpu
 torchvision==0.21.0+cpu
+gunicorn
