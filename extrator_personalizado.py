@@ -15,6 +15,10 @@ import numpy as np
 import torch
 from skimage.feature import local_binary_pattern
 from torchvision import models
+import os
+
+if os.environ.get("VERCEL"):
+    os.environ["TORCH_HOME"] = "/tmp/torch"
 
 TAM = 224
 DIM_CNN = 768
