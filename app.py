@@ -13,7 +13,7 @@ import calibracao  # noqa: F401  (o joblib precisa deste módulo para carregar o
 from extrator_personalizado import extrair, ler_imagem
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 
 BASE = Path(__file__).parent
 CAMINHOS_MODELO = [BASE / "saida_treinamento" / "modelo_folhas.joblib", BASE / "modelo_folhas.joblib"]
@@ -110,4 +110,4 @@ def index():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
